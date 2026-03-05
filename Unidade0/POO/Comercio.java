@@ -11,35 +11,43 @@ public class Comercio {
     /** Para inclusão de novos produtos no vetor */
     static final int MAX_NOVOS_PRODUTOS = 10;
 
-    /** Nome do arquivo de dados. O arquivo deve estar localizado na raiz do projeto */
+    /**
+     * Nome do arquivo de dados. O arquivo deve estar localizado na raiz do projeto
+     */
     static String nomeArquivoDados;
-    
+
     /** Scanner para leitura do teclado */
     static Scanner teclado;
 
-    /** Vetor de produtos cadastrados. Sempre terá espaço para 10 novos produtos a cada execução */
+    /**
+     * Vetor de produtos cadastrados. Sempre terá espaço para 10 novos produtos a
+     * cada execução
+     */
     static Produto[] produtosCadastrados;
 
     /** Quantidade produtos cadastrados atualmente no vetor */
     static int quantosProdutos;
 
     /** Gera um efeito de pausa na CLI. Espera por um enter para continuar */
-    static void pausa(){
+    static void pausa() {
         System.out.println("Digite enter para continuar...");
         teclado.nextLine();
     }
 
     /** Cabeçalho principal da CLI do sistema */
-    static void cabecalho(){
+    static void cabecalho() {
         System.out.println("AEDII COMÉRCIO DE COISINHAS");
         System.out.println("===========================");
     }
 
-    /** Imprime o menu principal, lê a opção do usuário e a retorna (int).
-     * Perceba que poderia haver uma melhor modularização com a criação de uma classe Menu.
+    /**
+     * Imprime o menu principal, lê a opção do usuário e a retorna (int).
+     * Perceba que poderia haver uma melhor modularização com a criação de uma
+     * classe Menu.
+     * 
      * @return Um inteiro com a opção do usuário.
-    */
-    static int menu(){
+     */
+    static int menu() {
         cabecalho();
         System.out.println("1 - Listar todos os produtos");
         System.out.println("2 - Procurar e listar um produto");
@@ -59,42 +67,77 @@ public class Comercio {
      */
     static Produto[] lerProdutos(String nomeArquivoDados) {
         Produto[] vetorProdutos;
-        //TO DO
+        Scanner arqDados = null;
+        try {
+            arqDados = new Scanner(new File(nomeArquivoDados), Charset.forName("UTF-8"));
+            quantosProdutos = Integer.parseInt(arqDados.nextLine());
+            vetorProdutos = new Produto[quantosProdutos + MAX_NOVOS_PRODUTOS];
+            for(int i = 0; i < quantosProdutos; i++)[
+                String linha = arqDados.nextLine();
+                vetorProdutos[i] = Produto.criarDoTexto(linha);
+            ]
+            
+        } catch(IOException e){
+            vetorProdutos = null;
+        } finally {
+            arqDados.close();
+        }
         return vetorProdutos;
     }
 
     /** Lista todos os produtos cadastrados, numerados, um por linha */
-    static void listarTodosOsProdutos(){
+    static void listarTodosOsProdutos() {
         cabecalho();
         System.out.println("\nPRODUTOS CADASTRADOS:");
         for (int i = 0; i < produtosCadastrados.length; i++) {
-            if(produtosCadastrados[i]!=null)
-                System.out.println(String.format("%02d - %s", (i+1),produtosCadastrados[i].toString()));
+            if (produtosCadastrados[i] != null)
+                System.out.println(String.format("%02d - %s", (i + 1), produtosCadastrados[i].toString()));
         }
     }
 
-    /** Localiza um produto no vetor de cadastrados, a partir do nome, e imprime seus dados. 
-     *  A busca não é sensível ao caso.  Em caso de não encontrar o produto, imprime mensagem padrão */
-    static void localizarProdutos(){
-        //TO DO
-    }
-
     /**
-     * Rotina de cadastro de um novo produto: pergunta ao usuário o tipo do produto, lê os dados correspondentes,
-     * cria o objeto adequado de acordo com o tipo, inclui no vetor. Este método pode ser feito com um nível muito 
-     * melhor de modularização. As diversas fases da lógica poderiam ser encapsuladas em outros métodos. 
-     * Uma sugestão de melhoria mais significativa poderia ser o uso de padrão Factory Method para criação dos objetos.
+     * Localiza um produto no vetor de cadastrados, a partir do nome, e imprime seus
+     * dados.
+     * A busca não é sensível ao caso. Em caso de não encontrar o produto, imprime
+     * mensagem padrão
      */
-    static void cadastrarProduto(){
-        //TO DO
+    static void localizarProdutos() {
+        // TO DO
     }
 
     /**
-     * Salva os dados dos produtos cadastrados no arquivo csv informado. Sobrescreve todo o conteúdo do arquivo.
+     * Rotina de cadastro de um novo produto: pergunta ao usuário o tipo do produto,
+     * lê os dados correspondentes,
+     * cria o objeto adequado de acordo com o tipo, inclui no vetor. Este método
+     * pode ser feito com um nível muito
+     * melhor de modularização. As diversas fases da lógica poderiam ser
+     * encapsuladas em outros métodos.
+     * Uma sugestão de melhoria mais significativa poderia ser o uso de padrão
+     * Factory Method para criação dos objetos.
+     */
+    static void cadastrarProduto() {
+        // TO DO
+    }
+
+    /**
+     * Salva os dados dos produtos cadastrados no arquivo csv informado. Sobrescreve
+     * todo o conteúdo do arquivo.
+     * 
      * @param nomeArquivo Nome do arquivo a ser gravado.
      */
-    public static void salvarProdutos(String nomeArquivo){
-        //TO DO  
+    public static void salvarProdutos(String nomeArquivo) {
+        try {
+            FileWriter arquivoSaida = new FileWriter(nomeArquivo, Charset.forName("UTF-8"));
+            arquivoSaida.append(quantosProdutos + "\n");
+            for (int i = 0; i < produtosCadastrados.length; i++) {
+                if (produtosCadastrados[i] != null)
+                    arquivoSaida.append(produtosCadastrados[i].gerarDadosTexto() + "\n");
+            }
+            arquivoSaida.close();
+            System.out.println("Arquivo " + nomeArquivo + " salvo.");
+        } catch (IOException e) {
+            System.out.println("Problemas no arquivo " + nomeArquivo + ". Tente Novamente");
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -102,7 +145,7 @@ public class Comercio {
         nomeArquivoDados = "dadosProdutos.csv";
         produtosCadastrados = lerProdutos(nomeArquivoDados);
         int opcao = -1;
-        do{
+        do {
             opcao = menu();
             switch (opcao) {
                 case 1 -> listarTodosOsProdutos();
@@ -110,9 +153,9 @@ public class Comercio {
                 case 3 -> cadastrarProduto();
             }
             pausa();
-        }while(opcao != 0);       
+        } while (opcao != 0);
 
         salvarProdutos(nomeArquivoDados);
-        teclado.close();    
+        teclado.close();
     }
 }
